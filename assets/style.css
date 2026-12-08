@@ -63,3 +63,8 @@ img{max-width:100%;height:auto;display:block}
 @media(min-width:900px){.hero{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
 main img{width:auto;max-width:100%;height:auto}
 .thumb img,.portrait img,.fig img,.gallery img{width:100%}
+.split{display:grid;gap:40px;align-items:center}
+@media(min-width:800px){.split{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.split>*{min-width:0}
+.split img{width:100%;border-radius:14px}
+.split.flip img{order:-1}
