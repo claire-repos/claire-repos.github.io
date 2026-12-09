@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Motion Capture Projection and Triangulation · Your Name</title><meta name="description" content="EE 454 project: projecting motion capture joints to camera images and triangulating them back to 3D."><link rel="stylesheet" href="assets/style.css"></head><body><main id="main"><section><div class="wrap doc"><p><a href="writing.html">Back to Technical Writing</a></p>
+<h1>Motion Capture Projection and Triangulation</h1>
+<p class="byline">Claire Reid · EE 454, Project 2</p>
+<h2 id="intro">1. Introduction</h2>
+<p>Motion capture data was taken of a subject doing Taiji exercises and was additionally recorded with cameras. After parsing the motion capture data for valid, confident entries, it and the camera data were used to map the joints of the motion capture onto an image. Radial distortion was not accounted for. The points were then triangulated back into 3D points using both cameras, with the Euclidean (L2) distance calculated to confirm accuracy. Epipolar lines were then drawn onto a frame from each camera view for every joint.</p>
+<h2 id="methods">2. Methods</h2>
+<h3>Parsing joint data</h3>
+<p>For each motion capture point of each frame, the confidence value was evaluated. If the frame was found to be good (sum of confidence of all joints = 12), it was added to a structure containing the joint data and the frame number.</p>
+<h3>Reading camera parameters</h3>
+<p>Intrinsic parameters of the camera are the focal length, radial distortion, aspect ratio, skew, and principal point. The K matrix is determined by the focal length and the principal point. The extrinsic parameters are the orientation and position, and the P matrix needs both to be constructed. The location of the Vue2 camera in camera coordinates is (−3851, −1919, 5999) and the Vue4 camera is (4114, −2140, 5637). This is calculated by multiplying the negative R matrix and the position vector. The R matrix is assembled by multiplying Rx, Ry, and Rz together, which are determined by the angles of the quaternion.</p>
+<h3>Projecting 3D to 2D</h3>
+<p>The radial distortion caused by the camera lens was ignored. Multiplying a point by a camera's P matrix gives a 2D point, which was then projected onto the image to verify accuracy.</p>
+<h3>Triangulation</h3>
+<p>Using both cameras' P matrices and the 2D points on a given frame, the original 3D point can be estimated. This is done with SVD, because noise makes the equation inexact.</p>
+<h3>Error measurement</h3>
+<p>The Euclidean distance was measured between the estimated and actual joint positions. The mean error of points was 9.34 × 10<sup>−11</sup> for a given frame, which is extremely small.</p>
+<h3>Epipolar lines</h3>
+<p>Epipolar lines were constructed for each joint on both the Vue2 and Vue4 cameras for a given frame. This was done by finding the epipole for each camera, then plotting a line between the joint and the epipole.</p>
+<h2 id="results">3. Results</h2>
+<figure class="fig"><img src="assets/images/motion-capture/fig1-frame-5466-vue2.jpg" alt="Camera view of a subject mid-motion in a large room with white dots marking projected joint positions" loading="lazy"><figcaption>Figure 1: Mocap frame 5466 with joint data projected onto the Vue2 image from 3D data</figcaption></figure>
+<figure class="fig"><img src="assets/images/motion-capture/fig2-frame-457-vue2.jpg" alt="Camera view of a subject standing upright with white dots marking projected joint positions" loading="lazy"><figcaption>Figure 2: Mocap frame 457 with joint data projected onto the Vue2 image from 3D data</figcaption></figure>
+<figure class="fig"><img src="assets/images/motion-capture/fig3-epipolar-vue2.jpg" alt="Vue2 camera view of frame 5466 with colored epipolar lines passing through each joint" loading="lazy"><figcaption>Figure 3: Epipolar lines on the Vue2 picture of mocap frame 5466</figcaption></figure>
+<figure class="fig"><img src="assets/images/motion-capture/fig4-epipolar-vue4.jpg" alt="Vue4 camera view of frame 5466 with colored epipolar lines passing through each joint" loading="lazy"><figcaption>Figure 4: Epipolar lines on the Vue4 picture of mocap frame 5466</figcaption></figure>
+<h2 id="eval">4. Evaluation</h2>
+<p>The mean L² error was 9.06 × 10<sup>−11</sup>. Per-joint errors are listed below. Further details, such as the minimum or median of each joint's errors, are printed to the console when running the program.</p>
+<div class="tbl"><table><caption>Mean L² error per joint</caption><thead><tr><th>Joint</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr></thead><tbody><tr><td>Error (×10<sup>−11</sup>)</td><td>10.5</td><td>10.3</td><td>10.6</td><td>9.53</td><td>9.15</td><td>9.85</td><td>8.87</td><td>8.64</td><td>8.46</td><td>8.44</td><td>7.37</td><td>6.91</td></tr></tbody></table></div>
+<figure class="fig"><img src="assets/images/motion-capture/fig5-error-vs-frame.png" alt="Line chart of summed L2 error per frame, ranging between 0 and about 5.5e-9, with several broad spikes across roughly 26,000 frames" loading="lazy"><figcaption>Figure 5: L² error vs. frame</figcaption></figure>
+<p>The sum of error is plotted for each frame. There are various spikes at certain intervals. The profile of the program was saved and included in the project zip file.</p>
+<h2 id="concl">5. Conclusion</h2>
+<p>Motion capture data of a subject doing Taiji exercises was projected to 2D images, then retriangulated to 3D points. The error was calculated and analyzed.</p>
+</div></section></main><script src="assets/content.js"></script><script src="assets/app.js"></script></body></html>

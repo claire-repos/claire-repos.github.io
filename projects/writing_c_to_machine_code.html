@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C Code to Machine Code Translation · Your Name</title><meta name="description" content="How C code is turned into machine code: preprocessing, compilation, assembling and linking."><link rel="stylesheet" href="assets/style.css"></head><body><main id="main"><section><div class="wrap doc"><p><a href="writing.html">Back to Technical Writing</a></p>
+<h1>C Code to Machine Code Translation</h1>
+<div class="toc" role="navigation" aria-label="On this page"><b>On this page</b><ul><li><a href="#intro">Introduction</a></li><li><a href="#pre">Preprocessing</a></li><li><a href="#comp">Compilation</a></li><li><a href="#asm">Assembling</a></li><li><a href="#link">Linking</a></li><li><a href="#concl">Conclusion</a></li></ul></div>
+<h2 id="intro">Introduction</h2>
+<p>When a program runs, it is executing machine code, which is composed of logical trues and falses. These are commonly referred to as ones and zeros, and are represented with high and low voltage, which interacts with the computer's hardware to perform desired tasks. Because it is humanly impractical to manually write potentially billions of these digits, people have created programming languages that are readable and understandable to humans. One of these is C, a popular choice due to its relative speed. C code to machine code translation is the process in which human-readable C code is translated into logical trues and falses understandable by a machine.</p>
+<p>The translation can be broken into 4 distinct parts, as shown in Figure 1:</p>
+<ul><li><strong>Preprocessing:</strong> written C code is refined and expanded upon.</li><li><strong>Compilation:</strong> C code is transformed into an intermediate language known as assembly.</li><li><strong>Assembling:</strong> the assembly code is translated to machine code.</li><li><strong>Linking:</strong> multiple files or dependencies are brought together.</li></ul>
+<figure class="fig"><img src="assets/images/c-to-machine-code/fig1-translation-process.png" alt="Flowchart: C code passes through preprocessor, compiler and assembler to machine code; multiple machine code files join at the linker to produce final machine code" loading="lazy"><figcaption>Figure 1: Translation process</figcaption></figure>
+<h2 id="pre">Preprocessing</h2>
+<p>Preprocessing is typically the first step of a C compiler, the program that translates C into assembly. While preprocessing is often done by the compiler, it is separate and distinct from the compilation process. C code, instead of being translated to a separate language, remains C code with some modifications made. These include the removal of comments, inclusion of headers, expansion of macros, and conditional compilation. Figure 2 shows each of these.</p>
+<h3>Comments</h3>
+<p>Comments are bits of text that are ignored by the program. Developers use them to explain in plain text what the code does. They are essential to making a complex program easy to read and understand.</p>
+<h3>Headers</h3>
+<p>Headers are separate files that declare functions, objects, and variables from a library. Libraries are compilations of code designed to be used in other code. While libraries are included at the linking stage, headers allow them to be referenced before they are implemented by telling the program what to expect.</p>
+<h3>Conditional compilation</h3>
+<p>Conditional compilation lets the user decide what gets sent to the compilation step based on specified conditions. This helps when debugging, letting programmers check when and how certain variables get defined. Sections specified not to compile are ignored and not relayed to the machine.</p>
+<h3>Macros</h3>
+<p>Macros, short for macro instructions, are simplified definitions of a variable or function, used to improve readability. Defining a constant lets you use a plain-text name instead of a number, and defining a function lets developers quickly reference a small action. Either way, you can change every use at once instead of altering each instance by hand.</p>
+<figure class="fig"><pre><code>// Everything after "//" in a line is a comment. Comments are ignored.
+#include &lt;stdio.h&gt;   // This includes a header.
+#ifndef PI           // This is a conditional compile statement.
+    #define PI 3.141592653589793 // This defines PI if it isn't already.
+#endif
+
+void printCircleProperties(double radius) {
+    double circumference = 2 * PI * radius; // Macro-defined PI is referenced.
+    printf("The Circumference is %f \n", circumference); // printf is from the stdio.h library
+    double area = PI * radius * radius;
+    printf("The Area is %f", area);
+}</code></pre><figcaption>Figure 2: Example of code using techniques the preprocessor allows for</figcaption></figure>
+<h2 id="comp">Compilation</h2>
+<p>Compilation is the process of using a compiler to convert preprocessed C code into a language called assembly. Many simple actions in C have a relatively simple equivalent in assembly, as shown in Figure 3, though complicated actions require complex assembly, as shown in Figure 4. Because there is often more than one way to write assembly for a given action in C, there are many compilers, each with its own strengths.</p>
+<p>Code optimization techniques between compilers are often highly technical. There is no one-size-fits-all solution, as compilers can prioritize different things depending on the purpose of the program, such as power consumption, CPU speed, or memory usage.</p>
+<figure class="fig"><img src="assets/images/c-to-machine-code/fig3-simple-assembly.png" alt="Side-by-side view of three lines of C code and the assembly generated from them, with colored lines linking each C line to its assembly" loading="lazy"><figcaption>Figure 3: C code compiled into simple assembly (x86-64 clang 23.1.0, via godbolt.org)</figcaption></figure>
+<figure class="fig"><img src="assets/images/c-to-machine-code/fig4-complex-assembly.png" alt="Side-by-side view of a C program with a loop and printf, and the longer assembly generated from it, with colored lines linking matching sections" loading="lazy"><figcaption>Figure 4: C code compiled into complex assembly (x86-64 clang 23.1.0, via godbolt.org)</figcaption></figure>
+<h2 id="asm">Assembling</h2>
+<p>Whereas there are many ways for C to be compiled into assembly, there are very limited differences between assemblers. Almost every line of assembly maps one-to-one to an operation the machine can perform. Each action and memory address corresponds to a unique value that may be converted to logical trues or falses based on hard-coded values.</p>
+<figure class="fig"><img src="assets/images/c-to-machine-code/fig5-assembly-to-machine-code.png" alt="A line of assembly, sub , , , broken into opcode, rd, rs, rt, shamt and funct fields that make up one 32-bit line of machine code" loading="lazy"><figcaption>Figure 5: Assembly to machine code translation</figcaption></figure>
+<p>Assembly allows variables or placeholder names for the location of items or instructions in memory. This matters for jumping to another part of the program or looping a set of operations, since a plain-text name is far more readable than a memory address. It also means the assembler must make two passes over the code:</p>
+<ol><li>The first pass records all placeholder names used and where their relative location will be in memory, then creates a table of values for later reference.</li><li>The second pass generates the machine code. When it encounters a placeholder name, it looks it up in the table and replaces it with its value.</li></ol>
+<p>Historically, some assemblers made only one pass and filled in reference values later in a process known as backtracking, though this is rarely the case anymore.</p>
+<h2 id="link">Linking</h2>
+<p>Linking allows multiple files to reference and use one another. It is often impractical to contain a program's entire code in a single file, and the use of libraries (code meant to be referenced in other programs) requires it. Linking requires that all symbols be unique, so that no two symbols refer to different things. The linker then merges all files by section, so data is put together and functions are put together regardless of origin. Finally, it patches the machine code so the memory addresses line up.</p>
+<h2 id="concl">Conclusion</h2>
+<p>C code is translated to machine code through several discrete steps. After a program in C is written, it is first preprocessed, removing or expanding comments, macros, and certain conditional compilations. It is then compiled into assembly, optimized for a specific purpose. Next, it is translated directly into machine code by an assembler. Any dependencies are loaded into the file by the linker. The result is an executable file that the machine can understand and run.</p>
+<figure class="fig"><img src="assets/images/c-to-machine-code/fig6-c-asm-machine.png" alt="The same hello world function shown as C source, as assembly, and as a block of hexadecimal machine code" loading="lazy"><figcaption>Figure 6: The same function in C, assembly, and machine code</figcaption></figure>
+<h2>Sources</h2>
+<ul><li>Figure 6: <a href="https://fr.wikipedia.org/wiki/Compilateur">fr.wikipedia.org/wiki/Compilateur</a></li><li>Figures 3 and 4: <a href="https://godbolt.org/">godbolt.org</a></li></ul>
+</div></section></main><script src="assets/content.js"></script><script src="assets/app.js"></script></body></html>
