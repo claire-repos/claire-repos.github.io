@@ -1,6 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Motion Capture Projection and Triangulation · Claire Reid</title><meta name="description" content="EE 454 project: projecting motion capture joints to camera images and triangulating them back to 3D."><link rel="stylesheet" href="../assets/style.css"></head><body><main id="main"><section><div class="wrap doc"><p><a href="../work.html">Back to Projects</a></p>
 <h1>Motion Capture Projection and Triangulation</h1><div class="row noprint"><a class="btn" href="../assets/EE454 Project 2 Writeup.pdf" download>Download PDF</a></div>
-<p class="byline">Claire Reid · EE 454, Project 2</p>
 <h2 id="intro">1. Introduction</h2>
 <p>Motion capture data was taken of a subject doing Taiji exercises and was additionally recorded with cameras. After parsing the motion capture data for valid, confident entries, it and the camera data were used to map the joints of the motion capture onto an image. Radial distortion was not accounted for. The points were then triangulated back into 3D points using both cameras, with the Euclidean (L2) distance calculated to confirm accuracy. Epipolar lines were then drawn onto a frame from each camera view for every joint.</p>
 <h2 id="methods">2. Methods</h2>
