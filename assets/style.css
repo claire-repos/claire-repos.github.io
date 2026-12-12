@@ -80,3 +80,4 @@ pre{background:#14161c;color:#e6e6e6;padding:16px;border-radius:12px;overflow-x:
 .steps{list-style:none;padding:0;counter-reset:s}.steps>li{counter-increment:s;display:grid;gap:16px;margin:0 0 32px}
 .steps>li>p{margin:0}.steps>li>p:before{content:counter(s) ". ";font-weight:700;color:var(--accent)}.steps img{width:100%;border-radius:12px}
 @media(min-width:700px){.steps>li{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
+.steps img{aspect-ratio:4/3;object-fit:cover}
